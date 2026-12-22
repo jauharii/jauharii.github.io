@@ -13,7 +13,7 @@
 
   [![Automatic build](../../actions/workflows/build.yml/badge.svg)](../../actions/workflows/build.yml) [![pages-build-deployment](../../actions/workflows/pages/pages-build-deployment/badge.svg)](../../actions/workflows/pages/pages-build-deployment)
 
-  [**線上 Demo →**](https://zhgchg.li/linkyee/)
+  [**線上 Demo →**](https://jauharii.my/)
 
 <img width="1158" height="1092" alt="image" src="https://github.com/user-attachments/assets/45b1ae8f-dfca-40e0-a14e-064c7f45ad1b" />
 
@@ -85,6 +85,37 @@ copyright: "© 2026 You."
 ```
 
 repo 內附的 [`config.yml`](./config.yml) 是一個跑得起來的完整範例，**每個內建 plugin 都用到了** — 把它當成正式參考文件。直接改欄位、push、等 GitHub Actions 重新 build 完、瀏覽器重整就好。
+
+### 多語系網站
+
+設定 `i18n` 後，網站會為每個語系產生一份靜態頁面。根目錄會優先使用儲存的
+選擇或瀏覽器語言，沒有匹配時改用 `default_locale`。
+
+```yaml
+i18n:
+  default_locale: en
+  locales:
+    en: locales/en.yml
+    es: locales/es.yml
+```
+
+每個語系檔可覆寫個人內容與 UI 文字：
+
+```yaml
+lang: es
+og_locale: es_ES
+locale_label: Español
+title: Página de enlaces
+name: Ejemplo
+ui:
+  language_switcher: Idioma
+  primary_links: Enlaces principales
+```
+
+locale 的 hash 欄位會與 `config.yml` 合併，`links`、`socials` 等 array
+欄位則會整份取代基礎設定。build 後會產生 `/<locale>/` 目錄與根目錄轉址頁；
+未設定 `i18n` 時，既有的單頁輸出不受影響。完整的通用範例請見
+[`examples/i18n`](./examples/i18n)。
 
 ### 自動重新部署
 
@@ -292,6 +323,24 @@ build 失敗時（例如 Liquid 引用錯了），watcher 會印錯誤訊息但�
 
 - Ruby（一次性 `bundle install` 抓 `liquid` 與 `nokogiri`）
 - Python 3（或 Ruby）給 `preview.sh` 起的靜態檔案 server
+
+## 容器部署
+
+使用 Docker Compose 建置並執行產生的靜態網站：
+
+```bash
+docker compose up -d --build
+```
+
+預設服務監聽在 `8080`。可用 `PORT` 覆寫連接埠，並設定
+`REBUILD_INTERVAL`（秒）控制 plugin 資料重新建置的間隔：
+
+```bash
+PORT=8081 REBUILD_INTERVAL=3600 docker compose up -d --build
+```
+
+image 內含完整應用程式原始碼。plugin cache 使用具名 Docker volume 持久化，
+產生的網站輸出則保留在容器內。
 
 ---
 

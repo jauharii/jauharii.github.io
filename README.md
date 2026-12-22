@@ -13,11 +13,13 @@ English | [繁體中文](./README.zh-TW.md)
 
   [![Automatic build](../../actions/workflows/build.yml/badge.svg)](../../actions/workflows/build.yml) [![pages-build-deployment](../../actions/workflows/pages/pages-build-deployment/badge.svg)](../../actions/workflows/pages/pages-build-deployment)
 
-  [**Live Demo →**](https://zhgchg.li/linkyee/)
+  [**Live Demo →**](https://jauharii.my/)
 
-<img width="1158" height="1092" alt="image" src="https://github.com/user-attachments/assets/45b1ae8f-dfca-40e0-a14e-064c7f45ad1b" />
+  <img width="1158" height="1092" alt="image" src="https://github.com/user-attachments/assets/45b1ae8f-dfca-40e0-a14e-064c7f45ad1b" />
 
 </div>
+
+> **My page: [jauharii.my](https://jauharii.my/)**
 
 > **In one sentence:** click *Use this template*, edit one YAML file, push — your link page is live on GitHub Pages with a free `*.github.io` domain (or your own). No SaaS, no monthly fee, no vendor lock-in. AI-assisted theming and plugin development included.
 
@@ -85,6 +87,39 @@ copyright: "© 2026 You."
 ```
 
 The shipped [`config.yml`](./config.yml) is a fully working example that exercises **every built-in plugin** — read it as the canonical reference. Edit fields in place, push, wait for GitHub Actions to rebuild, refresh.
+
+### Multi-language sites
+
+Configure `i18n` to render one static site for each locale. The root page
+chooses a saved or browser-matching locale, then falls back to
+`default_locale`.
+
+```yaml
+i18n:
+  default_locale: en
+  locales:
+    en: locales/en.yml
+    es: locales/es.yml
+```
+
+Each locale file overrides profile content and may supply UI labels:
+
+```yaml
+lang: es
+og_locale: es_ES
+locale_label: Español
+title: Página de enlaces
+name: Ejemplo
+ui:
+  language_switcher: Idioma
+  primary_links: Enlaces principales
+```
+
+Locale hashes merge with `config.yml`; locale arrays such as `links` and
+`socials` replace their base values. Builds create `/<locale>/` directories
+and a root redirect page. Without `i18n`, the existing single-page output is
+unchanged. See [`examples/i18n`](./examples/i18n) for a complete generic
+configuration.
 
 ### Automatic redeployment
 
@@ -292,6 +327,24 @@ If a build fails (e.g. a broken Liquid reference), the watcher prints the error 
 
 - Ruby (`bundle install` once to fetch `liquid` and `nokogiri`)
 - Python 3 (or Ruby) for the static file server `preview.sh` spawns
+
+## Container deployment
+
+Build and run the generated site with Docker Compose:
+
+```bash
+docker compose up -d --build
+```
+
+The service listens on port `8080` by default. Override it with `PORT`, and
+set `REBUILD_INTERVAL` in seconds when plugin data should be refreshed:
+
+```bash
+PORT=8081 REBUILD_INTERVAL=3600 docker compose up -d --build
+```
+
+The image contains the application source. A named Docker volume persists
+plugin cache data, while the generated output remains inside the container.
 
 ---
 
